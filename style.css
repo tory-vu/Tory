@@ -137,7 +137,7 @@ html {
 .year {
     font-size: 1.2rem;
     font-weight: bold;
-    color: #5d00b4;
+    color: #fff4bf;
 }
 
 .main-title {
@@ -1100,4 +1100,194 @@ div[style*="position: fixed"][style*="z-index: 999999"] {
     flex: 1;
     min-width: 0;
     color: #fff;
+}
+
+
+/* SKILLS */
+/* Khung tổng thể giống bảng trạng thái trong game Fantasy */
+.rpg-board {
+    background: linear-gradient(145deg, rgba(45, 10, 75, 0.8), rgba(25, 5, 45, 0.9));
+    border: 2px solid #e6d5b8;
+    outline: 1px solid rgba(230, 213, 184, 0.4);
+    outline-offset: -6px; /* Tạo đường viền đôi bên trong cực sang */
+    border-radius: 12px;
+    padding: 25px 30px;
+    max-width: 380px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(138, 43, 226, 0.2);
+}
+
+.rpg-board h3 {
+    text-align: center;
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(243, 208, 120, 0.5);
+}
+
+.skills-tags ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.skills-tags li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px dashed rgba(230, 213, 184, 0.25); /* Đường kẻ đứt cổ điển */
+    transition: all 0.3s ease;
+}
+
+/* Hiệu ứng khi rê chuột vào từng dòng kỹ năng */
+.skills-tags li:hover {
+    background: rgba(14, 12, 108, 0.1);
+    transform: translateX(6px);
+    border-bottom-color: #f3d078;
+}
+
+/* Xóa sạch định dạng khung tím cũ đè lên thẻ span */
+.skills-tags li span {
+    background: none !important;
+    border: none !important;
+    padding: 0 !important;
+    min-width: auto !important;
+}
+
+.skill-name {
+    color: #f5ebd6;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+/* Ngọc ma thuật phát sáng */
+.mana-gems {
+    color: #ffd700;
+    font-size: 18px;
+    letter-spacing: 4px;
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.8); /* Hiệu ứng tỏa sáng */
+}
+
+/* Ngọc chưa mở khóa (mờ đi) */
+.mana-gems .empty {
+    color: rgb(204, 0, 255);
+    text-shadow: none;
+}
+
+.rpg-board {
+    width: 100%;
+    max-width: 420px; /* Mở rộng chiều ngang để chữ không đụng ngọc */
+    box-sizing: border-box;
+    padding: 25px 30px;
+    /* Giữ nguyên các hiệu ứng viền & nền cũ của bạn ở đây */
+}
+
+.skills-tags li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px; /* Tạo khoảng cách an toàn giữa tên và ngọc */
+    padding: 10px 8px;
+}
+
+.skill-name {
+    white-space: nowrap; /* Giữ tên kỹ năng luôn nằm trên 1 dòng */
+}
+
+.char-info {
+    list-style: none;
+    padding: 0;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: #ffffff;
+    font-size: 16px;
+}
+
+.char-info strong {
+    color: #f3d078; /* Làm nổi bật tiêu đề phụ màu vàng kem */
+    margin-right: 6px;
+}
+.char-stats-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.stat-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(25, 5, 45, 0.55);
+    border: 1px solid rgba(230, 213, 184, 0.35);
+    border-left: 3px solid #f3d078;
+    border-radius: 8px;
+    padding: 10px 16px;
+    gap: 15px;
+    transition: 0.3s;
+}
+
+.stat-box:hover {
+    border-color: #f3d078;
+    background: rgba(45, 10, 75, 0.8);
+}
+
+.stat-label {
+    font-weight: 700;
+    color: #f3d078;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    white-space: nowrap;
+}
+
+.stat-value {
+    color: #ffffff;
+    font-size: 15px;
+    text-align: right;
+}
+/* ========================================================
+   13. Nhạc
+   ======================================================== */
+#music-btn {
+    position: fixed;
+    bottom: 65px;
+    left: 35px;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: rgba(45, 10, 75, 0.85);
+    color: #f3d078;
+    border: 1.5px solid #f3d078;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(243, 208, 120, 0.4);
+    transition: all 0.3s ease;
+    z-index: 1000;
+    
+    /* Căn giữa nốt nhạc hoàn hảo */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+#music-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 18px rgba(243, 208, 120, 0.8);
+}
+
+#music-btn.playing {
+    background: #f3d078;
+    color: #2d0a4b;
+    animation: spinMusic 6s linear infinite; /* Xoay nhẹ khi nhạc chạy */
+}
+
+@keyframes spinMusic {
+    100% { transform: rotate(360deg); }
 }

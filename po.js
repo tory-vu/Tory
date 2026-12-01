@@ -443,3 +443,83 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
+// ========================================================
+// HÀM BẬT / TẮT NHẠC NỀN KHI BẤM NÚT
+// ========================================================
+const music = document.getElementById("bg-music");
+const btn = document.getElementById("music-btn");
+
+if (music && btn) {
+    music.volume = 0.2; // Âm lượng mặc định 20%
+
+    function updateButtonState(isPlaying) {
+        if (isPlaying) {
+            btn.classList.add("playing");
+            btn.innerHTML = "♪";
+        } else {
+            btn.classList.remove("playing");
+            btn.innerHTML = "❚❚";
+        }
+    }
+
+    // 1. Khôi phục vị trí giây và trạng thái nhạc từ trang trước
+    const savedTime = sessionStorage.getItem("bgm_time");
+    const savedState = sessionStorage.getItem("bgm_state"); // "playing" hoặc "paused"
+
+    if (savedTime) {
+        music.currentTime = parseFloat(savedTime);
+    }
+
+    // 2. Xử lý phát nhạc khi vừa tải trang
+    window.addEventListener("DOMContentLoaded", () => {
+        // Nếu ở trang trước người dùng chủ động bấm TẮT thì giữ nguyên trạng thái tắt
+        if (savedState === "paused") {
+            updateButtonState(false);
+            return;
+        }
+
+        // Còn lại thì tự động phát tiếp từ giây đã lưu
+        music.play().then(() => {
+            updateButtonState(true);
+            sessionStorage.setItem("bgm_state", "playing");
+        }).catch(() => {
+            updateButtonState(false);
+            const autoPlayOnFirstClick = () => {
+                music.play().then(() => {
+                    updateButtonState(true);
+                    sessionStorage.setItem("bgm_state", "playing");
+                });
+                document.removeEventListener("click", autoPlayOnFirstClick);
+            };
+            document.addEventListener("click", autoPlayOnFirstClick);
+        });
+    });
+
+    // 3. Lưu lại số giây hiện tại trước khi rời trang hoặc chuyển trang
+    window.addEventListener("beforeunload", () => {
+        sessionStorage.setItem("bgm_time", music.currentTime);
+    });
+
+    // Dự phòng: Cập nhật liên tục mỗi giây phòng trường hợp trình duyệt đóng nhanh
+    setInterval(() => {
+        if (!music.paused) {
+            sessionStorage.setItem("bgm_time", music.currentTime);
+        }
+    }, 500);
+
+    // 4. Sự kiện bấm nút Bật / Tắt thủ công
+    btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (music.paused) {
+            music.play();
+            updateButtonState(true);
+            sessionStorage.setItem("bgm_state", "playing");
+        } else {
+            music.pause();
+            updateButtonState(false);
+            sessionStorage.setItem("bgm_state", "paused");
+        }
+    });
+}
+
+
