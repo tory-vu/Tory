@@ -522,4 +522,144 @@ if (music && btn) {
     });
 }
 
+// ========================================================
+// HÀM TỰ ĐỘNG PHÁT AI GIọng Đọc
+// ========================================================
+const playBtn = document.getElementById("tts-play-btn");
+const stopBtn = document.getElementById("tts-stop-btn");
+const speedSelect = document.getElementById("tts-speed");
+const statusText = document.getElementById("tts-status");
+const percentText = document.getElementById("tts-percent");
+const progressFill = document.getElementById("tts-progress-fill");
+const bgMusic = document.getElementById("bg-music");
+
+let voices = [];
+let sentences = [];
+let currentSentenceIdx = 0;
+let isPlaying = false;
+let isPaused = false;
+let pauseTimer = null;
+
+function loadVoices() {
+    voices = window.speechSynthesis.getVoices();
+}
+window.speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+// Chọn giọng AI tự nhiên nhất (Ưu tiên giọng Online Natural của Edge/Chrome)
+function getBestStoryVoice() {
+    return voices.find(v => v.name.includes("Aria Online") || v.name.includes("Jenny Online") || v.name.includes("Sonia Online")) ||
+           voices.find(v => v.name.includes("Natural") && v.lang.startsWith("en")) ||
+           voices.find(v => v.name.includes("Google UK English Female")) ||
+           voices.find(v => v.lang.startsWith("en") && v.name.includes("Female")) ||
+           voices.find(v => v.lang.startsWith("en"));
+}
+
+// Đọc từng câu một để có nhịp ngắt nghỉ truyền cảm
+function speakSentence(index) {
+    if (!isPlaying || isPaused) return;
+
+    if (index >= sentences.length) {
+        progressFill.style.width = "100%";
+        percentText.textContent = "100%";
+        setTimeout(resetPlayer, 800);
+        return;
+    }
+
+    currentSentenceIdx = index;
+    const utterance = new SpeechSynthesisUtterance(sentences[index]);
+    const selectedVoice = getBestStoryVoice();
+    if (selectedVoice) utterance.voice = selectedVoice;
+
+    utterance.rate = parseFloat(speedSelect.value);
+    utterance.pitch = 1.02;
+    utterance.volume = 1.0;
+
+    // Cập nhật thanh tiến trình theo từng câu
+    const percent = Math.round(((index + 1) / sentences.length) * 100);
+    progressFill.style.width = percent + "%";
+    percentText.textContent = percent + "%";
+
+    utterance.onend = () => {
+        if (isPlaying && !isPaused) {
+            // Nghỉ 350ms giữa các câu để giọng kể có cảm xúc như người thật
+            pauseTimer = setTimeout(() => {
+                speakSentence(index + 1);
+            }, 350);
+        }
+    };
+
+    utterance.onerror = () => resetPlayer();
+    window.speechSynthesis.speak(utterance);
+}
+
+function startStoryNarration(fromIndex = 0) {
+    window.speechSynthesis.cancel();
+    clearTimeout(pauseTimer);
+
+    const descElement = document.querySelector(".info-box-right .para p") || document.querySelector(".para p");
+    const rawText = descElement ? descElement.innerText.trim() : "No story description available.";
+
+    // Tách đoạn văn thành mảng các câu dựa vào dấu chấm, chấm hỏi, chấm than
+    sentences = rawText.match(/[^.!?]+[.!?]+/g) || [rawText];
+
+    isPlaying = true;
+    isPaused = false;
+    playBtn.innerHTML = "❚❚";
+    statusText.textContent = "Narrating...";
+    if (bgMusic) bgMusic.volume = 0.04; // Hạ nhạc nền xuống 4%
+
+    speakSentence(fromIndex);
+}
+
+function resetPlayer() {
+    window.speechSynthesis.cancel();
+    clearTimeout(pauseTimer);
+    isPlaying = false;
+    isPaused = false;
+    currentSentenceIdx = 0;
+    if (playBtn) playBtn.innerHTML = "▶";
+    if (statusText) statusText.textContent = "Listen to Lore";
+    if (percentText) percentText.textContent = "0%";
+    if (progressFill) progressFill.style.width = "0%";
+    if (bgMusic) bgMusic.volume = 0.2;
+}
+
+if (playBtn && stopBtn && speedSelect) {
+    playBtn.addEventListener("click", () => {
+        if (isPlaying && !isPaused) {
+            window.speechSynthesis.pause();
+            clearTimeout(pauseTimer);
+            isPaused = true;
+            playBtn.innerHTML = "▶";
+            statusText.textContent = "Paused";
+            if (bgMusic) bgMusic.volume = 0.2;
+        } else if (isPaused) {
+            isPaused = false;
+            playBtn.innerHTML = "❚❚";
+            statusText.textContent = "Narrating...";
+            if (bgMusic) bgMusic.volume = 0.4;
+            if (window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+            } else {
+                speakSentence(currentSentenceIdx);
+            }
+        } else {
+            startStoryNarration(0);
+        }
+    });
+
+    stopBtn.addEventListener("click", resetPlayer);
+
+    // Đổi speed sẽ áp dụng ngay từ câu đang đọc
+    speedSelect.addEventListener("change", () => {
+        if (isPlaying && !isPaused) {
+            startStoryNarration(currentSentenceIdx);
+        }
+    });
+}
+
+window.addEventListener("beforeunload", resetPlayer);
+
+
 
